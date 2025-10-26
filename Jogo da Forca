@@ -1,0 +1,209 @@
+# Importação dos módulos necessários
+from palavras import palavras  
+import random  
+
+def seleciona_palavras():
+    palavra = random.choice(palavras)
+    return palavra.upper()
+
+def jogar(palavra):
+    
+    # INICIALIZAÇÃO DAS VARIÁVEIS DO JOGO
+    # Prepara a representação visual da palavra com underlines e espaços
+    palavra_jogada = ""
+    for letra in palavra:
+        if letra == " ":
+            palavra_jogada += " "  # Mantém espaços visíveis desde o início
+        else:
+            palavra_jogada += "_"  # Esconde as letras com underlines
+    
+    adivinhou = False  # Controla se o jogador venceu
+    letras_utilizadas = []  # Armazena letras já tentadas
+    palavras_tentadas = []  # Armazena palavras inteiras já tentadas
+    tentativas = 6  # Número máximo de erros permitidos
+
+    # INÍCIO DO JOGO - MENSAGENS INICIAIS
+    print("Vamos jogar Forca!")
+    print(exibirforca(tentativas))
+    print("Esta é a palavra: %s" % palavra_jogada)
+    print("Dica: Você pode digitar uma letra OU tentar adivinhar a palavra inteira!")
+
+    # LOOP PRINCIPAL DO JOGO - Continua enquanto não acertou e tem tentativas
+    while not adivinhou and tentativas > 0:
+
+        tentativa = input("Digite uma letra ou a palavra inteira: ").upper()
+
+        # CASO 1: JOGADOR DIGITOU UMA ÚNICA LETRA
+        if len(tentativa) == 1 and tentativa.isalpha():
+            
+            # Verifica se a letra já foi tentada antes
+            if tentativa in letras_utilizadas:
+                print("Você já utilizou essa letra antes: %s" % tentativa)
+                print(exibirforca(tentativas))
+                print("Palavra atual: %s" % palavra_jogada)
+                print("Letras já usadas: %s" % letras_utilizadas)
+            
+            # Verifica se a letra NÃO está na palavra
+            elif tentativa not in palavra:
+                print("A letra %s não está na palavra!" % tentativa)
+                tentativas -= 1  # Reduz uma tentativa por errar
+                letras_utilizadas.append(tentativa)  # Registra a letra usada
+                print(exibirforca(tentativas))
+                print("Palavra atual: %s" % palavra_jogada)
+                print("Letras já usadas: %s" % letras_utilizadas)
+            
+            # A letra ESTÁ na palavra - atualiza a exibição
+            else:
+                print("Boa! A letra %s está na palavra!" % tentativa)
+                letras_utilizadas.append(tentativa)
+                
+                # ATUALIZA A EXIBIÇÃO DA PALAVRA
+                # Converte a string em lista para modificar caracteres individuais
+                palavra_lista = list(palavra_jogada)
+                
+                # Encontra todas as posições onde a letra aparece na palavra original
+                for i, letra_original in enumerate(palavra):
+                    if letra_original == tentativa:
+                        palavra_lista[i] = tentativa  # Revela a letra na posição correta
+                
+                # Converte a lista de volta para string
+                palavra_jogada = "".join(palavra_lista)
+                
+                # Exibe o estado atual do jogo
+                print(exibirforca(tentativas))
+                print("Palavra atual: %s" % palavra_jogada)
+                print("Letras já usadas: %s" % letras_utilizadas)
+                
+                # VERIFICA SE O JOGADOR VENCEU
+                # Remove espaços antes de verificar se ainda há underlines
+                if all(letra != "_" for letra in palavra_jogada.replace(" ", "")):
+                    adivinhou = True  # Todas as letras foram descobertas!
+        
+        # CASO 2: JOGADOR TENTOU ADIVINHAR A PALAVRA INTEIRA
+        elif len(tentativa) > 1 and tentativa.isalpha():
+            
+            # Verifica se já tentou esta palavra antes
+            if tentativa in palavras_tentadas:
+                print("Você já tentou esta palavra antes: %s" % tentativa)
+                print(exibirforca(tentativas))
+                print("Palavra atual: %s" % palavra_jogada)
+                print("Palavras já tentadas: %s" % palavras_tentadas)
+            
+            # Jogador ACERTOU a palavra inteira - VITÓRIA!
+            elif tentativa == palavra:
+                adivinhou = True
+                palavra_jogada = palavra  # Revela a palavra completa
+                print("INCRÍVEL! Você acertou a palavra inteira: %s" % palavra)
+            
+            # Jogador ERROU a palavra inteira
+            else:
+                print("A palavra '%s' não é a correta!" % tentativa)
+                tentativas -= 1  # Pena por errar: perde uma tentativa
+                palavras_tentadas.append(tentativa)  # Registra a tentativa
+                print(exibirforca(tentativas))
+                print("Palavra atual: %s" % palavra_jogada)
+                print("Palavras já tentadas: %s" % palavras_tentadas)
+        
+        # CASO 3: TENTATIVA INVÁLIDA (não é letra ou palavra válida)
+        else:
+            print("Tentativa inválida! Digite apenas letras ou palavras (sem números ou símbolos).")
+    
+    # FIM DO JOGO - VERIFICA RESULTADO FINAL
+    if adivinhou:
+        print("PARABÉNS! Você venceu! A palavra era: %s" % palavra)
+        print("Letras utilizadas durante o jogo: %s" % letras_utilizadas)
+        if palavras_tentadas:
+            print("Palavras tentadas: %s" % palavras_tentadas)
+    else:
+        print("FIM DE JOGO! Suas tentativas acabaram.")
+        print("A palavra correta era: %s" % palavra)
+        print("Letras utilizadas: %s" % letras_utilizadas)
+        if palavras_tentadas:
+            print("Palavras tentadas: %s" % palavras_tentadas)
+
+def exibirforca(tentativas):
+   
+    estagios = [
+        
+        """
+              --------
+              |      |
+              |      O
+              |     \\|/
+              |      |
+              |     / \\
+              -
+        """,
+        
+        """
+              --------
+              |      |
+              |      O
+              |     \\|/
+              |      |
+              |     / 
+              -
+        """,
+        
+        """
+              --------
+              |      |
+              |      O
+              |     \\|/
+              |      |
+              |      
+              -
+        """,
+        
+        """
+              --------
+              |      |
+              |      O
+              |     \\|
+              |      |
+              |     
+              -
+        """,
+        
+        """
+              --------
+              |      |
+              |      O
+              |      |
+              |      |
+              |     
+              -
+        """,
+    
+        """
+              --------
+              |      |
+              |      O
+              |    
+              |      
+              |     
+              -
+        """,
+        # Estágio 6: Estado inicial - apenas a forca
+        """
+              --------
+              |      |
+              |      
+              |    
+              |      
+              |     
+              -
+        """
+    ]
+    return estagios[tentativas]
+
+def iniciar():
+
+    #Função que inicia o jogo
+    S#eleciona uma palavra e começa uma partida
+
+    palavra = seleciona_palavras()
+    jogar(palavra)
+
+
+iniciar()
